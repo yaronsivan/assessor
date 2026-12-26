@@ -208,6 +208,7 @@ recommendedLevel = finishedLevel + 1  // Where to START studying
 3. **Contact Form:** `8xynd14g6qgte9sgole2rocaq3y5k3hm`
 
 ### Analytics
+- **Group links and ads on the CRM lead** (2026-12-26): the details step sends `crmUtmFields()` (`src/lib/utm.js`), this visit's own tags as a whole, else the first visit's. A group link is `assessor.ulpan.co.il/?utm_source=<group>&utm_campaign=<group>`: always BOTH, because the CRM fills an existing lead only when a campaign is present, and never over an earlier one
 - **GA4:** AssessmentStarted, AssessmentCompleted, ViewCourses, etc.
 - **Facebook Pixel:** PageView, Lead (on completion), Contact events, and `QualifiedAssessment` (custom event, 2026-12-26): finished, at least one question answered, a phone left, below Dalet. It is the goal Roy (Ziggy) points the Meta campaign at; do not rename it or loosen the rule without telling him
 
