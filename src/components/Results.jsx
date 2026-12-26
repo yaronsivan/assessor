@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { getMessage } from '../config/messages';
 import CourseSelectionModal from './CourseSelectionModal';
 import LevelAssessmentModal from './LevelAssessmentModal';
-import { trackAssessmentCompleted, trackViewCourses, trackScheduleAssessment, trackEvent } from '../utils/analytics';
+import { trackAssessmentCompleted, trackQualifiedAssessment, trackViewCourses, trackScheduleAssessment, trackEvent } from '../utils/analytics';
 import { saveAssessmentComplete, trackResultsAction, trackResultsExit } from '../lib/supabase';
 import { bookingHref } from '../lib/booking';
 import { buildCrmResultsBody } from '../lib/crm-results';
@@ -141,6 +141,7 @@ function Results({ mode = 'fun', profile, results, onRestart, assessmentId: prop
 
     // Track assessment completion
     trackAssessmentCompleted(results.recommendedLevel);
+    trackQualifiedAssessment(profile, results);
 
     // Set up page exit tracking
     const handleBeforeUnload = () => {

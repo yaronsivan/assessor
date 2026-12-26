@@ -209,7 +209,7 @@ recommendedLevel = finishedLevel + 1  // Where to START studying
 
 ### Analytics
 - **GA4:** AssessmentStarted, AssessmentCompleted, ViewCourses, etc.
-- **Facebook Pixel:** PageView, Lead (on completion), Contact events
+- **Facebook Pixel:** PageView, Lead (on completion), Contact events, and `QualifiedAssessment` (custom event, 2026-12-26): finished, at least one question answered, a phone left, below Dalet. It is the goal Roy (Ziggy) points the Meta campaign at; do not rename it or loosen the rule without telling him
 
 ### External Services
 - **Booking (`crm.ulpan.co.il/book/ulpan_bayit`):** the free Intro Session.
