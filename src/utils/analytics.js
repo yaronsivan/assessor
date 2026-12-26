@@ -119,6 +119,25 @@ export const trackAssessmentCompleted = (level) => {
   }
 };
 
+/**
+ * A test worth paying Meta for (2026-12-26): a learner, not a fluent speaker, who answered at least one question and
+ * left a phone we can write to. Meta optimised for ANY finished test and brought quiz players: 64% of the campaign's
+ * finishers since 12-07 were above our top level. People who meet this rule paid 10.6% of the time, the rest about 2%
+ * (2026-12-03 report).
+ */
+export const isQualifiedAssessment = (profile, results) =>
+  Boolean(profile?.phone?.trim()) &&
+  results?.totalAsked > 0 &&
+  Boolean(results.recommendedLevel) &&
+  !results.beyondMaxLevel &&
+  !results.recommendedLevel.startsWith('Dalet');
+
+// The name is a contract with Roy (Ziggy): his Meta custom conversion is built on it.
+export const trackQualifiedAssessment = (profile, results) => {
+  if (!isQualifiedAssessment(profile, results) || typeof window.fbq !== 'function') return;
+  window.fbq('trackCustom', 'QualifiedAssessment', { recommended_level: results.recommendedLevel });
+};
+
 export const trackViewCourses = (level) => {
   trackEvent('ViewCourses', {
     event_category: 'engagement',
