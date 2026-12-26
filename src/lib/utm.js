@@ -82,6 +82,26 @@ export function captureUtm({ search = window.location.search, href = window.loca
   return payload;
 }
 
+/**
+ * The tags to file a lead under in the CRM, in the names `/api/contacts` reads, present keys only. This visit's own
+ * tags win as a whole: a person who once came by an ad and now takes the test from a group's link belongs to the group.
+ * A visit with none falls back to the first visit's. An ad macro Meta did not fill in ("{{campaign.name}}") is no tag.
+ */
+export function crmUtmFields() {
+  const clean = (fields) =>
+    Object.fromEntries(Object.entries(fields).filter(([, v]) => typeof v === 'string' && v && !v.includes('{{')));
+  const visit = clean(readUtm());
+  if (Object.keys(visit).length) return visit;
+  const first = captureUtm();
+  return clean({
+    utmSource: first.utm_source,
+    utmMedium: first.utm_medium,
+    utmCampaign: first.utm_campaign,
+    utmContent: first.utm_content,
+    utmTerm: first.utm_term,
+  });
+}
+
 function readCookie(name) {
   if (typeof document === 'undefined') return null;
   try {

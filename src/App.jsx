@@ -12,7 +12,7 @@ import titleImage from './assets/great-assessor.webp';
 import { getMessage } from './config/messages';
 import { initFacebookPixel, initGA4 } from './utils/analytics';
 import { trackAbandonment } from './lib/supabase';
-import { captureUtm } from './lib/utm';
+import { captureUtm, readUtm } from './lib/utm';
 
 const PHASES = {
   WELCOME: 'welcome',
@@ -55,6 +55,7 @@ function MainApp() {
   // Capture first-touch UTM / click-id attribution on mount
   useEffect(() => {
     captureUtm();
+    readUtm(); // keeps this visit's own tags for the lead (crmUtmFields)
   }, []);
 
   // Keep ref in sync with phase for abandonment tracking

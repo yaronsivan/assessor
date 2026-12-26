@@ -7,6 +7,7 @@ import { saveAssessmentStart, updateAssessmentProfile } from '../lib/supabase';
 import { buildLeadPhone } from '../lib/lead-phone';
 import { withResolvedPhone } from '../lib/crm-results';
 import { getCountryCode } from '../lib/connection-country';
+import { crmUtmFields } from '../lib/utm';
 import {
   SMS_CONSENT_TEXT,
   SMS_CONSENT_PRIVACY_URL,
@@ -59,6 +60,7 @@ const submitAssessorLead = async (fields) => {
       studentStatus: 'prospect',
       ...(gclid ? { gclid } : {}),
       ...(fbclid ? { fbclid } : {}),
+      ...crmUtmFields(), // the group or the ad this person came from
       ...(connectionCountry ? { connectionCountry } : {}),
       ...fields,
     }),

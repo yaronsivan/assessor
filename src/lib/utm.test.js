@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { captureUtm, readClickIds, getAttribution } from './utm';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { captureUtm, readClickIds, getAttribution, crmUtmFields } from './utm';
 
 const FB = '?utm_source=facebook&utm_medium=cpc&utm_campaign=online&utm_content=adA&utm_term=hebrew';
 
@@ -83,5 +83,55 @@ describe('getAttribution', () => {
     const attr = getAttribution();
     expect(attr.utm_source).toBeNull();
     expect(attr.landing_url).toBe(window.location.href);
+  });
+});
+
+describe('crmUtmFields (what the lead is filed under in the CRM)', () => {
+  const open = (search) => window.history.replaceState({}, '', '/' + search);
+  /** A new browser window: the visit's own tags are gone, the first-touch store stays. */
+  const newWindow = (search = '') => { sessionStorage.clear(); open(search); };
+
+  beforeEach(() => { sessionStorage.clear(); localStorage.clear(); open(''); });
+  afterEach(() => { sessionStorage.clear(); localStorage.clear(); open(''); });
+
+  it('a group link: the group is on the lead', () => {
+    open('?utm_source=betar_2026&utm_campaign=betar_2026');
+    expect(crmUtmFields()).toEqual({ utmSource: 'betar_2026', utmCampaign: 'betar_2026' });
+  });
+
+  it('an ad: every tag it carried, and it survives losing the query', () => {
+    open('?utm_source=meta&utm_medium=paid&utm_campaign=genie&utm_content=ad1&utm_term=t');
+    captureUtm(); crmUtmFields();
+    open('');
+    expect(crmUtmFields()).toEqual({ utmSource: 'meta', utmMedium: 'paid', utmCampaign: 'genie', utmContent: 'ad1', utmTerm: 't' });
+  });
+
+  it('came by an ad once, takes the test from a group link: the group wins, with nothing of the ad mixed in', () => {
+    open('?utm_source=meta&utm_medium=paid&utm_campaign=genie');
+    captureUtm();
+    newWindow('?utm_source=betar_2026&utm_campaign=betar_2026');
+    captureUtm();
+    expect(crmUtmFields()).toEqual({ utmSource: 'betar_2026', utmCampaign: 'betar_2026' });
+  });
+
+  it('comes back with no tags: the first visit counts', () => {
+    open('?utm_source=meta&utm_campaign=genie');
+    captureUtm();
+    newWindow();
+    expect(crmUtmFields()).toEqual({ utmSource: 'meta', utmCampaign: 'genie' });
+  });
+
+  it('no tags at all: nothing is sent, not even empty keys', () => {
+    expect(crmUtmFields()).toEqual({});
+  });
+
+  it("a tag Meta did not fill in is dropped, and alone it does not hide the first visit's", () => {
+    open('?utm_source=meta&utm_campaign={{campaign.name}}');
+    expect(crmUtmFields()).toEqual({ utmSource: 'meta' });
+    localStorage.clear();
+    open('?utm_source=meta&utm_campaign=genie');
+    captureUtm();
+    newWindow('?utm_campaign={{campaign.name}}');
+    expect(crmUtmFields()).toEqual({ utmSource: 'meta', utmCampaign: 'genie' });
   });
 });
